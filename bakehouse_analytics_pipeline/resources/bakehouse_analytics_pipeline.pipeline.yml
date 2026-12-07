@@ -1,0 +1,15 @@
+resources:
+  pipelines:
+    bakehouse_analytics_pipeline:
+      name: Bakehouse Analytics Pipeline
+      libraries:
+        - glob:
+            include: ../src/bakehouse_analytics_pipeline/transformations/**
+      catalog: workspace
+      channel: CURRENT
+      continuous: false
+      parent_path: /Workspace/Users/walkevrush011@gmail.com
+      photon: true
+      root_path: ../src/bakehouse_analytics_pipeline
+      schema: default
+      serverless: true

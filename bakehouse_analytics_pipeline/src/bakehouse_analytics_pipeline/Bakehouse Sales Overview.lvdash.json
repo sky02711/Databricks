@@ -1,0 +1,633 @@
+{
+  "datasets": [
+    {
+      "name": "franchise_metrics",
+      "displayName": "Franchise Metrics",
+      "config": {
+        "version": "1.1",
+        "source": "workspace.bakehouse_gold.gold_franchise_performance",
+        "dimensions": [
+          {
+            "name": "Franchise",
+            "expr": "franchise_name"
+          },
+          {
+            "name": "City",
+            "expr": "city"
+          },
+          {
+            "name": "District",
+            "expr": "district"
+          },
+          {
+            "name": "Country",
+            "expr": "country"
+          }
+        ],
+        "measures": [
+          {
+            "name": "Revenue",
+            "expr": "SUM(total_revenue)"
+          },
+          {
+            "name": "Transactions",
+            "expr": "SUM(transaction_count)"
+          },
+          {
+            "name": "Units Sold",
+            "expr": "SUM(total_units_sold)"
+          },
+          {
+            "name": "Avg Basket",
+            "expr": "AVG(avg_basket_value)"
+          },
+          {
+            "name": "Unique Customers",
+            "expr": "SUM(unique_customers)"
+          },
+          {
+            "name": "Franchises",
+            "expr": "COUNT(franchise_id)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "daily_sales_metrics",
+      "displayName": "Daily Sales Metrics",
+      "config": {
+        "version": "1.1",
+        "source": "workspace.bakehouse_gold.gold_daily_sales",
+        "dimensions": [
+          {
+            "name": "Date",
+            "expr": "transaction_date"
+          }
+        ],
+        "measures": [
+          {
+            "name": "Revenue",
+            "expr": "SUM(daily_revenue)"
+          },
+          {
+            "name": "Transactions",
+            "expr": "SUM(daily_transactions)"
+          },
+          {
+            "name": "Avg Basket",
+            "expr": "AVG(avg_basket_value)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "product_metrics",
+      "displayName": "Product Metrics",
+      "config": {
+        "version": "1.1",
+        "source": "workspace.bakehouse_gold.gold_product_sales",
+        "dimensions": [
+          {
+            "name": "Country",
+            "expr": "country"
+          },
+          {
+            "name": "Product",
+            "expr": "product"
+          }
+        ],
+        "measures": [
+          {
+            "name": "Revenue",
+            "expr": "SUM(product_revenue)"
+          },
+          {
+            "name": "Units Sold",
+            "expr": "SUM(units_sold)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "top_products",
+      "displayName": "Top Products",
+      "queryLines": [
+        "SELECT country, product, product_revenue, units_sold, revenue_rank\n",
+        "FROM workspace.bakehouse_gold.gold_product_sales\n",
+        "ORDER BY product_revenue DESC\n",
+        "LIMIT 10"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "overview",
+      "displayName": "Overview",
+      "layout": [
+        {
+          "widget": {
+            "name": "page_title",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Bakehouse Sales Overview\n",
+                "KPIs, trends and product performance from the bakehouse_analytics medallion pipeline (samples.bakehouse source)."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "counter_total_revenue",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "franchise_metrics",
+                  "fields": [
+                    {
+                      "name": "revenue",
+                      "expression": "MEASURE(`Revenue`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "title": "Total Revenue",
+                "showTitle": true
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "revenue",
+                  "displayName": "Total Revenue",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 3,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "counter_transactions",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "franchise_metrics",
+                  "fields": [
+                    {
+                      "name": "transactions",
+                      "expression": "MEASURE(`Transactions`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "title": "Transactions",
+                "showTitle": true
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "transactions",
+                  "displayName": "Transactions",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 2,
+            "width": 3,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "counter_customers",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "franchise_metrics",
+                  "fields": [
+                    {
+                      "name": "customers",
+                      "expression": "MEASURE(`Unique Customers`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "title": "Unique Customers",
+                "showTitle": true
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "customers",
+                  "displayName": "Unique Customers",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 2,
+            "width": 3,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "counter_franchises",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "franchise_metrics",
+                  "fields": [
+                    {
+                      "name": "franchises",
+                      "expression": "MEASURE(`Franchises`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "title": "Active Franchises",
+                "showTitle": true
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "franchises",
+                  "displayName": "Active Franchises",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 0
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 2,
+            "width": 3,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "line_daily_revenue",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "daily_sales_metrics",
+                  "fields": [
+                    {
+                      "name": "Date",
+                      "expression": "`Date`"
+                    },
+                    {
+                      "name": "measure(Revenue)",
+                      "expression": "MEASURE(`Revenue`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Daily Revenue Trend",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "Date",
+                  "displayName": "Date",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(Revenue)",
+                  "displayName": "Revenue",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 8,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "pie_country_revenue",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "product_metrics",
+                  "fields": [
+                    {
+                      "name": "country",
+                      "expression": "`Country`"
+                    },
+                    {
+                      "name": "revenue",
+                      "expression": "MEASURE(`Revenue`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "pie",
+              "frame": {
+                "title": "Revenue by Country",
+                "showTitle": true
+              },
+              "encodings": {
+                "angle": {
+                  "fieldName": "revenue",
+                  "displayName": "Revenue",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "country",
+                  "displayName": "Country",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 6,
+            "width": 4,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "bar_top_franchises",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "franchise_metrics",
+                  "fields": [
+                    {
+                      "name": "franchise",
+                      "expression": "`Franchise`"
+                    },
+                    {
+                      "name": "revenue",
+                      "expression": "MEASURE(`Revenue`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "frame": {
+                "title": "Top 10 Franchises by Revenue",
+                "showTitle": true
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "revenue",
+                  "displayName": "Revenue",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "franchise",
+                  "displayName": "Franchise",
+                  "scale": {
+                    "type": "categorical",
+                    "categorySize": {
+                      "type": "number-of-categories",
+                      "number": 10
+                    },
+                    "sort": {
+                      "by": "measure-reversed",
+                      "measure": {
+                        "fieldName": "revenue"
+                      }
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 12,
+            "width": 6,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "table_top_products",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "top_products",
+                  "fields": [
+                    {
+                      "name": "country",
+                      "expression": "`country`"
+                    },
+                    {
+                      "name": "product",
+                      "expression": "`product`"
+                    },
+                    {
+                      "name": "product_revenue",
+                      "expression": "`product_revenue`"
+                    },
+                    {
+                      "name": "units_sold",
+                      "expression": "`units_sold`"
+                    },
+                    {
+                      "name": "revenue_rank",
+                      "expression": "`revenue_rank`"
+                    }
+                  ],
+                  "disaggregated": true,
+                  "orders": [
+                    {
+                      "direction": "ASC",
+                      "expression": "`product`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Top 10 Products by Revenue",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "displayRowNumbers": false,
+              "rowsPerPage": 10,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "country",
+                    "displayName": "Country"
+                  },
+                  {
+                    "fieldName": "product",
+                    "displayName": "Product"
+                  },
+                  {
+                    "fieldName": "product_revenue",
+                    "displayName": "Revenue"
+                  },
+                  {
+                    "fieldName": "units_sold",
+                    "displayName": "Units Sold"
+                  },
+                  {
+                    "fieldName": "revenue_rank",
+                    "displayName": "Rank"
+                  }
+                ],
+                "rowOrder": [
+                  {
+                    "by": "column",
+                    "field": {
+                      "index": 1
+                    }
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 12,
+            "width": 6,
+            "height": 7
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    }
+  ]
+}
